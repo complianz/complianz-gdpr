@@ -91,12 +91,12 @@ add_filter( 'wp_consent_types', 'cmplz_consent_api_add_consent_types' );
 
 
 function cmplz_consent_api_set_cookie_expiry( $expiry ) {
-	$expiry = cmplz_get_option( 'cookie_expiry' );
+	$cmplz_expiry = (int) cmplz_get_option( 'cookie_expiry' );
 
-	return $expiry;
+	return $cmplz_expiry > 0 ? $cmplz_expiry : $expiry;
 }
 
-add_filter( 'wp_consent_types', 'wp_consent_api_cookie_expiration' );
+add_filter( 'wp_consent_api_cookie_expiration', 'cmplz_consent_api_set_cookie_expiry' );
 
 
 function cmplz_consent_api_get_consenttype( $consenttype ) {
