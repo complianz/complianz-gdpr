@@ -61,38 +61,8 @@ parameters:
 			path: config/documents/documents.php
 
 		-
-			message: '#^Function get_transient invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: config/warnings.php
-
-		-
-			message: '#^Result of function cmplz_dn_fetch_notifications \(void\) is used\.$#'
-			identifier: function.void
-			count: 1
-			path: config/warnings.php
-
-		-
-			message: '#^Function consent_api_registered not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: documents/admin-class-documents.php
-
-		-
 			message: '#^Method cmplz_documents_admin\:\:get_created_pages\(\) invoked with 2 parameters, 0\-1 required\.$#'
 			identifier: arguments.count
-			count: 1
-			path: documents/admin-class-documents.php
-
-		-
-			message: '#^Variable \$region might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: documents/admin-class-documents.php
-
-		-
-			message: '#^Variable \$type might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: documents/admin-class-documents.php
 
@@ -329,12 +299,6 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: settings/config/fields/defaults.php
-
-		-
-			message: '#^Variable \$installer might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: settings/settings.php
 
 		-
 			message: '#^Callback expects 0 parameters, \$accepted_args is set to 2\.$#'

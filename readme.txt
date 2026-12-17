@@ -5,8 +5,8 @@ Tags: cookie consent, GDPR, cookie banner, ccpa, cookie notice
 Requires at least: 5.9
 License: GPL2
 Requires PHP: 7.4
-Tested up to: 7.1
-Stable tag: 7.5.9
+Tested up to: 7.2
+Stable tag: 7.5.10
 
 Publish your cookie banner or notice in minutes. Automatically scan cookies, and create policies to align with GDPR, CCPA, and Google Consent Mode. 
 
@@ -226,6 +226,12 @@ Complianz uses geo-based detection to show the correct consent banner for each v
 The free version works on a single site. Complianz Premium supports WordPress multisite networks and includes features for managing consent across multiple domains. 
 
 == Changelog ==
+= 7.5.10 =
+* December 15th, 2026
+* Enhance: Updated the settings editor.
+* Security: The cookie blocker now only reads the iframe src from inside its own tag, and only follows web links.
+* Fix: The blocked-content notice now inserts the service name as text and only shows web links.
+
 = 7.5.9 =
 * November 26th, 2026
 * Security: Hardened the handling of dynamic notifications.

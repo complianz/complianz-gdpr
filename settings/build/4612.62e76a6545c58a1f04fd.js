@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkcomplianz_gdpr)?globalThis.webpackChunkcomplianz_gdpr:globalThis.webpackChunkcomplianz_gdpr=[]).push([[4612],{4612(a,l,p){var e=p(86087),i=p(10790);const n=(0,e.memo)(({value:a})=>(0,i.jsx)("input",{type:"hidden",value:a}));p.d(l,["default",0,n])}}]);

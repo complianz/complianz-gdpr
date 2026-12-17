@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkcomplianz_gdpr)?globalThis.webpackChunkcomplianz_gdpr:globalThis.webpackChunkcomplianz_gdpr=[]).push([[7907],{57907(l,a,r){var i=r(27723),p=r(10790);r.d(a,["default",0,()=>(0,p.jsx)(p.Fragment,{children:(0,p.jsx)("h3",{className:"cmplz-grid-title cmplz-h4",children:(0,i.__)("Other Plugins","complianz-gdpr")})})])}}]);

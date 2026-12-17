@@ -28,6 +28,13 @@ if ( ! class_exists( 'cmplz_cookie_blocker' ) ) {
 		 */
 		const STYLE_PATTERN = '/<link\b' . self::ATTRIBUTES . '\srel=(?:"stylesheet"|\'stylesheet\')' . self::ATTRIBUTES . '\shref=(?|"([^"]*)"|\'([^\']*)\')' . self::ATTRIBUTES . '>/i';
 
+		/**
+		 * One <iframe> element: its src (or data-src) value, read inside the opening tag only, up to
+		 * its closing tag. Group 1 is the tag name and group 2 the URL, which may contain a space
+		 * (Google Maps embeds).
+		 */
+		const IFRAME_PATTERN = '/<(iframe)\b' . self::ATTRIBUTES . '\s[\w-]*src=(?|"([^"]*)"|\'([^\']*)\')' . self::ATTRIBUTES . '>.*?<\/iframe>/is';
+
 		function __construct() {
 			if ( isset( self::$_this ) ) {
 				wp_die(
@@ -644,9 +651,7 @@ if ( ! class_exists( 'cmplz_cookie_blocker' ) ) {
 			/**
 			 * Handle iframes from third parties
 			 * */
-			// the iframes URL pattern allows for a space, which may be included in a Google Maps embed.
-			$iframe_pattern = '/<(iframe)[^>].*?src=[\'"](.*?)[\'"].*?>.*?<\/iframe>/is';
-			if ( preg_match_all( $iframe_pattern, $output, $matches, PREG_PATTERN_ORDER ) ) {
+			if ( preg_match_all( self::IFRAME_PATTERN, $output, $matches, PREG_PATTERN_ORDER ) ) {
 				foreach ( $matches[0] as $key => $total_match ) {
 					$iframe_src = $matches[2][ $key ];
 					if ( ( $tag_key = cmplz_strpos_arr( $iframe_src, array_keys( $blocked_scripts ) ) ) !== false ) {
@@ -654,11 +659,15 @@ if ( ! class_exists( 'cmplz_cookie_blocker' ) ) {
 						if ( $tag['category'] === 'functional' ) {
 							continue;
 						}
+						// Only web URLs are kept.
+						if ( ! $this->iframe_src_allowed( $iframe_src ) ) {
+							continue;
+						}
 
 						$is_video     = $this->is_video( $iframe_src );
 						$service_name = $this->sanitize_service_name( $tag['name'] );
 						$new          = $total_match;
-						$new          = preg_replace( '~<iframe\\s~i', '<iframe data-cmplz-target="' . apply_filters( 'cmplz_data_target', 'src', $total_match ) . '" data-src-cmplz="' . $iframe_src . '" ', $new, 1 ); // make sure we replace it only once
+						$new          = preg_replace( '~<iframe\\s~i', '<iframe data-cmplz-target="' . apply_filters( 'cmplz_data_target', 'src', $total_match ) . '" data-src-cmplz="' . esc_attr( $iframe_src ) . '" ', $new, 1 ); // make sure we replace it only once.
 
 						// remove lazy loading for iframes, as it is breaking on activation
 						$new = str_replace( 'loading="lazy"', 'data-deferlazy="1"', $new );
@@ -996,6 +1005,24 @@ if ( ! class_exists( 'cmplz_cookie_blocker' ) ) {
 			}
 
 			return $html;
+		}
+
+		/**
+		 * Whether a blocked iframe URL may be kept for re-activation: only http(s), protocol-relative
+		 * and relative URLs.
+		 *
+		 * @param string $src The src value captured from the iframe tag.
+		 *
+		 * @return bool
+		 */
+		public function iframe_src_allowed( $src ) {
+			$url = html_entity_decode( (string) $src, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			$url = preg_replace( '/[\x00-\x20]+/', '', $url );
+			if ( ! preg_match( '/^([a-z][a-z0-9+.-]*):/i', $url, $scheme ) ) {
+				return true;
+			}
+
+			return in_array( strtolower( $scheme[1] ), array( 'http', 'https' ), true );
 		}
 
 		/**

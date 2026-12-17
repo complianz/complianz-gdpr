@@ -41,7 +41,8 @@ function cmplz_log( ...args ) {
  */
 function cmplz_create_element( el, content ) {
 	const obj = document.createElement( el );
-	obj.innerHtml = content;
+	// Text only: callers that need markup set innerHTML themselves, after sanitising it.
+	obj.textContent = content;
 	return obj;
 }
 
@@ -75,6 +76,16 @@ function cmplz_html_decode( input ) {
 }
 
 /*
+ * Escape a value for use as HTML text or inside a quoted attribute.
+ * @param {*} value
+ * @returns {string}
+ */
+function cmplz_escape_html( value ) {
+	const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+	return String( value ).replace( /[&<>"']/g, ( char ) => entities[ char ] );
+}
+
+/*
  * Sanitize placeholder HTML before injecting it into DOM.
  * Keeps expected markup but removes scripts and risky attributes.
  */
@@ -82,10 +93,13 @@ function cmplz_sanitize_placeholder_html( input ) {
 	const template = document.createElement( 'template' );
 	template.innerHTML = String( input || '' );
 
-	// Remove active content elements entirely.
-	template.content.querySelectorAll( 'script, iframe, object, embed, link, style, base, meta' ).forEach( ( el ) => {
+	// Remove active content and embedded SVG/MathML: the notice markup uses neither.
+	template.content.querySelectorAll( 'script, iframe, object, embed, link, style, base, meta, svg, math' ).forEach( ( el ) => {
 		el.remove();
 	} );
+
+	// Attributes the browser treats as a URL to load or navigate to.
+	const urlAttributes = [ 'href', 'src', 'xlink:href', 'action', 'formaction', 'poster', 'background' ];
 
 	template.content.querySelectorAll( '*' ).forEach( ( el ) => {
 		Array.from( el.attributes ).forEach( ( attr ) => {
@@ -97,11 +111,12 @@ function cmplz_sanitize_placeholder_html( input ) {
 				return;
 			}
 
-			// Block javascript: and data: URLs on URL-based attributes.
-			const attrValue = attr.value.trim();
-			if ( ( attrName === 'href' || attrName === 'src' || attrName === 'xlink:href' ) &&
-				/^\s*(javascript:|data:)/i.test( attrValue ) ) {
-				el.removeAttribute( attr.name );
+			// Keep URL attributes only for web, mail and phone links.
+			if ( urlAttributes.includes( attrName ) ) {
+				const isMailOrPhone = /^(mailto|tel):/i.test( attr.value.replace( /[\u0000-\u0020]+/g, '' ) );
+				if ( ! cmplz_is_web_url( attr.value ) && ! isMailOrPhone ) {
+					el.removeAttribute( attr.name );
+				}
 			}
 		} );
 	} );
@@ -659,8 +674,9 @@ function cmplz_insert_placeholder_text( container, category, service ) {
 				//make service human readable
 				let service_nicename = service ? service.replace( '-', ' ' ) : '';
 				service_nicename = service_nicename.charAt( 0 ).toUpperCase() + service_nicename.slice( 1 );
-				placeholder_text = placeholder_text.replace( /\{service\}/gi, () => service_nicename );
-				body = cmplz_create_element( 'div', placeholder_text );
+				// Insert the service name as text.
+				placeholder_text = placeholder_text.replace( /\{service\}/gi, () => cmplz_escape_html( service_nicename ) );
+				body = cmplz_create_element( 'div', '' );
 				body.innerHTML = cmplz_sanitize_placeholder_html( placeholder_text );
 				body.classList.add( 'cmplz-blocked-content-notice' );
 				const btn = body.querySelector( 'button' );
@@ -821,6 +837,9 @@ function cmplz_enable_category( category, service ) {
 		} else if ( tagName === 'IMG' ) {
 			obj.classList.add( 'cmplz-activated' );
 			const src = obj.getAttribute( 'data-src-cmplz' );
+			if ( ! cmplz_is_web_url( src ) ) {
+				return;
+			}
 			obj.setAttribute( 'src', src );
 			//handle browser native lazy load feature
 			if ( obj.getAttribute( 'data-deferlazy' ) ) {
@@ -830,6 +849,9 @@ function cmplz_enable_category( category, service ) {
 		} else if ( tagName === 'IFRAME' ) {
 			obj.classList.add( 'cmplz-activated' );
 			let src = obj.getAttribute( 'data-src-cmplz' );
+			if ( ! cmplz_is_web_url( src ) ) {
+				return;
+			}
 			const srcAttribute = obj.getAttribute( 'data-cmplz-target' ) ? obj.getAttribute( 'data-cmplz-target' ) : 'src';
 
 			//check if there's an autoplay value we need to pass on, if it's added later on by javascript
@@ -2472,6 +2494,20 @@ function cmplz_set_integrations_cookies() {
 			cmplz_set_cookie( key, cookiesToSet[ key ][ 0 ], false );
 		}
 	}
+}
+
+/**
+ * Whether a URL is an http(s), protocol-relative or relative URL.
+ *
+ * @param {string} src The URL to check.
+ * @return {boolean} Whether the value may be set as src or href.
+ */
+function cmplz_is_web_url( src ) {
+	if ( typeof src !== 'string' ) {
+		return false;
+	}
+	const scheme = src.replace( /[\u0000-\u0020]+/g, '' ).match( /^([a-z][a-z0-9+.-]*):/i );
+	return ! scheme || [ 'http', 'https' ].includes( scheme[ 1 ].toLowerCase() );
 }
 
 function cmplz_get_url_parameter( sPageURL, sParam ) {
