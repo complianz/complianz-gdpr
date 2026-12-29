@@ -36,6 +36,9 @@ function cmplz_add_twitter_js() {
 	let cmplzBlockedContent = document.querySelector('.cmplz-blocked-content-notice');
 	if ( cmplzBlockedContent) {
 	        cmplzBlockedContent.addEventListener('click', function(event) {
+            if ( event.target.closest( '.cmplz-accept-service, .cmplz-accept-category, .cmplz-accept-marketing, .cmplz-accept' ) ) {
+                return;
+            }
             event.stopPropagation();
         });
 	}
