@@ -1079,7 +1079,7 @@ if ( ! class_exists( 'cmplz_banner_loader' ) ) {
 		 * @hooked cmplz_statistics_script
 		 */
 		public function get_statistics_script() {
-			if ( cmplz_get_option( 'configuration_by_complianz' ) === 'no' ) {
+			if ( cmplz_get_option( 'configuration_by_complianz' ) !== 'yes' ) {
 				return;
 			}
 
@@ -1116,10 +1116,15 @@ if ( ! class_exists( 'cmplz_banner_loader' ) ) {
 				);
 
 			} elseif ( 'matomo' === $statistics ) {
+				$matomo_url     = cmplz_get_option( 'matomo_url' );
+				$matomo_site_id = cmplz_get_option( 'matomo_site_id' );
+				if ( '' === $matomo_url || '' === $matomo_site_id ) {
+					return;
+				}
 				$cookieless = ( cmplz_get_option( 'matomo_anonymized' ) === 'yes' ) ? '-cookieless' : '';
 				$script     = cmplz_get_template( "statistics/matomo$cookieless.js" );
-				$script     = str_replace( '{site_id}', esc_attr( cmplz_get_option( 'matomo_site_id' ) ), $script );
-				$script     = str_replace( '{matomo_url}', esc_url_raw( trailingslashit( cmplz_get_option( 'matomo_url' ) ) ), $script );
+				$script     = str_replace( '{site_id}', esc_attr( $matomo_site_id ), $script );
+				$script     = str_replace( '{matomo_url}', esc_url_raw( trailingslashit( $matomo_url ) ), $script );
 			} elseif ( 'clicky' === $statistics ) {
 				$script = cmplz_get_template( 'statistics/clicky.js' );
 				$script = str_replace( '{site_ID}', esc_attr( cmplz_get_option( 'clicky_site_id' ) ), $script );
