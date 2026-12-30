@@ -192,7 +192,6 @@ function cmplz_handle_tab_navigation( e ) {
 	} );
 
 	if ( focusableElements.length === 0 ) {
-		e.preventDefault();
 		return;
 	}
 
