@@ -871,7 +871,7 @@ if ( ! class_exists( 'cmplz_wsc_scanner' ) ) {
 				if ( wp_next_scheduled( 'cmplz_wsc_checks_retrieve_results' ) ) { // check for old scheduled event and clear it.
 					wp_clear_scheduled_hook( 'cmplz_wsc_checks_retrieve_results' );
 				}
-				wp_schedule_single_event( time() + ( 60 * 15 ), 'cmplz_wsc_checks_retrieve_results' ); // schedule a new event after 15mn.
+				wp_schedule_single_event( time() + ( 60 * 15 ), 'cmplz_wsc_checks_retrieve_results', array( 0 ) ); // schedule a new event after 15mn with a fresh retry count.
 				return;
 			}
 
