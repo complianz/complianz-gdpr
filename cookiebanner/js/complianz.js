@@ -2560,19 +2560,40 @@ function cmplz_start_clean() {
 	if ( Number( complianz.clean_cookies ) === 1 ) {
 		//check if it's already stored
 		if ( typeof ( Storage ) !== 'undefined' ) {
-			cmplz_cookie_data = JSON.parse( sessionStorage.getItem( 'cmplz_cookie_data' ) );
+			try {
+				const stored = sessionStorage.getItem( 'cmplz_cookie_data' );
+				const parsed = stored ? JSON.parse( stored ) : null;
+				if ( parsed && typeof parsed === 'object' && ! Array.isArray( parsed ) ) {
+					cmplz_cookie_data = parsed;
+				} else {
+					cmplz_cookie_data = [];
+				}
+			} catch ( e ) {
+				cmplz_cookie_data = [];
+			}
 		}
 		//if not stored yet, load. As features in the user object can be changed on updates, we also check for the version
 		if ( ! cmplz_cookie_data || cmplz_cookie_data.length === 0 ) {
 			const request = new XMLHttpRequest();
 			request.open( 'GET', complianz.url + 'cookie_data', true );
 			request.setRequestHeader( 'Content-type', 'application/json' );
-			request.send();
 			request.onload = function() {
-				cmplz_cookie_data = JSON.parse( request.response );
-				sessionStorage.setItem( 'cmplz_cookie_data', JSON.stringify( cmplz_cookie_data ) );
-				cmplz_setup_clean_interval();
+				if ( request.status < 200 || request.status >= 300 ) {
+					return;
+				}
+				try {
+					const parsed = JSON.parse( request.response );
+					if ( ! parsed || typeof parsed !== 'object' || Array.isArray( parsed ) ) {
+						return;
+					}
+					cmplz_cookie_data = parsed;
+					try {
+						sessionStorage.setItem( 'cmplz_cookie_data', JSON.stringify( cmplz_cookie_data ) );
+					} catch ( e ) {}
+					cmplz_setup_clean_interval();
+				} catch ( e ) {}
 			};
+			request.send();
 		} else {
 			cmplz_setup_clean_interval();
 		}
