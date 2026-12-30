@@ -471,8 +471,8 @@ if ( ! function_exists( 'cmplz_meta_signals_rewrite' ) ) {
 
 		$marker = cmplz_meta_signals_marker();
 		$needle = '#s\.parentNode\.insertBefore\(\s*t\s*,\s*s\s*\)#';
-		// A script whose code starts (whitespace and block comments aside) with the engine, not one that mentions it later.
-		$engine = '#^(?:\s++|/\*(?:[^*]++|\*(?!/))*+\*/)*+(?:window\.)?FacebookSignals?\b#';
+		// A script whose code starts (whitespace, block comments and generated WC Facebook timestamp statements aside) with the engine, not one that mentions it later.
+		$engine = '#^(?:\s++|/\*(?:[^*]++|\*(?!/))*+\*/)*+(?:window\.__wc_fb_\w+\s*=\s*\d+;\s*)*+(?:window\.)?FacebookSignals?\b#';
 
 		// Stub scripts directly followed (comments and whitespace aside) by the engine script.
 		$stubs = array();
@@ -487,7 +487,7 @@ if ( ! function_exists( 'cmplz_meta_signals_rewrite' ) ) {
 			$next      = $scripts[ $i + 1 ];
 			$gap_start = $script[3][1] + strlen( $script[3][0] );
 			$gap       = substr( $html, $gap_start, $next[0][1] - $gap_start );
-			if ( 1 === preg_match( '#^(?:\s|<!--(?:(?!-->).)*-->)*$#s', $gap ) && 1 === preg_match( '#^\s*(?:window\.)?FacebookSignals?\b#', $next[2][0] ) ) {
+			if ( 1 === preg_match( '#^(?:\s|<!--(?:(?!-->).)*-->)*$#s', $gap ) && 1 === preg_match( $engine, $next[2][0] ) ) {
 				$stubs[ $i ] = true;
 			}
 		}
